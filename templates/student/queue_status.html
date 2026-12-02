@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Live Campus Queue Monitor &bull; Smart Queue System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Live Campus Queue Monitor</h2>
+            <p class="text-muted small mb-0">Real-time status across all college administrative counters and active lines.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('student.services') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-ticket-perforated me-1"></i> Get a Token
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for item in overview %}
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="service-code-badge" style="width: 36px; height: 36px; font-size: 1rem;">{{ item.service.code }}</div>
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark">{{ item.service.name }}</h5>
+                            <span class="text-muted small">{{ item.service.counter }}</span>
+                        </div>
+                    </div>
+                    <span class="badge {{ item.queue_state.status|status_badge }} fs-6">
+                        {{ item.queue_state.status }}
+                    </span>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Current Serving & Stats Banner -->
+                    <div class="row g-2 mb-4 bg-light p-3 rounded-3 text-center">
+                        <div class="col-4">
+                            <span class="text-muted small text-uppercase" style="font-size: 0.75rem;">Now Serving</span>
+                            <div class="h4 fw-bold font-monospace text-primary mb-0">
+                                {{ item.queue_state.current_token_number or '—' }}
+                            </div>
+                        </div>
+                        <div class="col-4 border-start border-end">
+                            <span class="text-muted small text-uppercase" style="font-size: 0.75rem;">Waiting Line</span>
+                            <div class="h4 fw-bold text-dark mb-0">{{ item.waiting_count }}</div>
+                        </div>
+                        <div class="col-4">
+                            <span class="text-muted small text-uppercase" style="font-size: 0.75rem;">Est. Wait</span>
+                            <div class="h4 fw-bold text-warning mb-0">{{ item.estimated_wait }}m</div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-2 small text-uppercase" style="letter-spacing: 0.05em;">Current Waiting Queue:</h6>
+                    {% if item.waiting_tokens %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for t in item.waiting_tokens %}
+                        <div class="badge bg-light text-dark border p-2 font-monospace fs-6">
+                            #{{ loop.index }} &bull; {{ t.token_number }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-muted small py-2">
+                        <i class="bi bi-check2-circle text-success me-1"></i> No students currently waiting in this queue.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

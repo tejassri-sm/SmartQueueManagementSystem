@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}System Command Overview &bull; Administrator{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Administrator Command Center</h2>
+            <p class="text-muted small mb-0">Complete oversight of campus queues, service loads, counters, and analytics.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.analytics') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-graph-up me-1"></i> Full Analytics
+            </a>
+            <a href="{{ url_for('admin.services') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Manage Services
+            </a>
+        </div>
+    </div>
+
+    <!-- Top KPI Grid -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-primary-light text-primary">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div class="metric-value">{{ summary.total_students }}</div>
+                <div class="metric-label">Registered Students</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-person-badge-fill"></i>
+                </div>
+                <div class="metric-value">{{ summary.total_staff }}</div>
+                <div class="metric-label">Counter Staff</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-success-light text-success">
+                    <i class="bi bi-ticket-detailed-fill"></i>
+                </div>
+                <div class="metric-value">{{ summary.tokens_today }}</div>
+                <div class="metric-label">Tokens Issued Today</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-warning-light text-warning">
+                    <i class="bi bi-stopwatch-fill"></i>
+                </div>
+                <div class="metric-value">{{ summary.avg_service_time }} <span class="fs-5 text-muted">min</span></div>
+                <div class="metric-label">Avg. Service Time</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Overview & Status Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0 text-dark">
+                        <i class="bi bi-grid-fill text-primary me-2"></i>Campus Service Queues Status
+                    </h6>
+                    <a href="{{ url_for('admin.services') }}" class="small text-decoration-none fw-semibold">Manage Services</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small text-uppercase">
+                                <tr>
+                                    <th class="ps-4">Service</th>
+                                    <th>Counter</th>
+                                    <th>Now Serving</th>
+                                    <th>Waiting</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in services %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="service-code-badge" style="width: 32px; height: 32px; font-size: 0.85rem;">{{ item.service.code }}</span>
+                                            <div>
+                                                <div class="fw-bold text-dark">{{ item.service.name }}</div>
+                                                <span class="text-muted small">Avg. {{ item.service.avg_service_time }} mins</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-light text-secondary border">{{ item.service.counter }}</span></td>
+                                    <td>
+                                        <strong class="font-monospace text-primary">
+                                            {{ item.queue_state.current_token_number or '—' }}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold">{{ item.queue_state.waiting_count or 0 }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ item.queue_state.status|status_badge }}">
+                                            {{ item.queue_state.status }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="{{ url_for('staff.dashboard', service_id=item.service.id) }}" class="btn btn-outline-secondary btn-sm" title="View Board">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Summary & Actions -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100 p-4">
+                <h6 class="fw-bold text-dark mb-3">
+                    <i class="bi bi-pie-chart-fill text-info me-2"></i>Token Breakdown Today
+                </h6>
+
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light">
+                        <span class="small fw-semibold text-muted">Currently In Line:</span>
+                        <strong class="text-primary fs-5">{{ summary.waiting_tokens }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light">
+                        <span class="small fw-semibold text-muted">Completed Today:</span>
+                        <strong class="text-success fs-5">{{ summary.completed_tokens }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light">
+                        <span class="small fw-semibold text-muted">Cancelled Tokens:</span>
+                        <strong class="text-secondary fs-5">{{ summary.cancelled_tokens }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light">
+                        <span class="small fw-semibold text-muted">Skipped (No-Show):</span>
+                        <strong class="text-danger fs-5">{{ summary.skipped_tokens }}</strong>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-top mt-auto">
+                    <h6 class="small fw-bold text-uppercase text-muted mb-2">Administrative Links</h6>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('admin.staff') }}" class="btn btn-outline-secondary btn-sm text-start">
+                            <i class="bi bi-person-plus-fill me-2"></i> Register New Staff Member
+                        </a>
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm text-start">
+                            <i class="bi bi-shield-check me-2"></i> Manage User Accounts
+                        </a>
+                        <a href="{{ url_for('admin.tokens') }}" class="btn btn-outline-secondary btn-sm text-start">
+                            <i class="bi bi-ticket-perforated me-2"></i> Audit All Tokens
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Tokens Activity -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-ticket-detailed text-secondary me-2"></i>Recent Tokens Across Campus
+            </h6>
+            <a href="{{ url_for('admin.tokens') }}" class="small text-decoration-none fw-semibold">View All Tokens</a>
+        </div>
+        <div class="card-body p-0">
+            {% if recent_tokens %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase">
+                        <tr>
+                            <th class="ps-4">Token</th>
+                            <th>Service</th>
+                            <th>Student</th>
+                            <th>Status</th>
+                            <th>Requested (IST)</th>
+                            <th class="text-end pe-4">Counter</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in recent_tokens %}
+                        <tr>
+                            <td class="ps-4">
+                                <strong class="font-monospace text-primary fs-6">{{ t.token_number }}</strong>
+                            </td>
+                            <td>{{ t.service_name }}</td>
+                            <td><span class="fw-semibold text-dark">{{ t.user_name }}</span></td>
+                            <td><span class="badge {{ t.status|status_badge }}">{{ t.status }}</span></td>
+                            <td class="small text-muted">{{ t.created_at|format_dt }}</td>
+                            <td class="text-end pe-4">
+                                <span class="badge bg-light text-secondary border">{{ t.counter or 'Counter 1' }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-4 text-center text-muted small">No tokens generated yet.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

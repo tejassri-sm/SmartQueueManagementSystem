@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Queue Analytics & Performance &bull; Administrator{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-4">
+    <!-- Header with Date Filter Buttons -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Queue Intelligence & Predictive Analytics</h2>
+            <p class="text-muted small mb-0">Empirical metrics derived from real database tokens and counter interactions.</p>
+        </div>
+
+        <!-- Date Range Filter Pill Buttons -->
+        <div class="btn-group shadow-sm" role="group">
+            <button type="button" class="btn btn-outline-primary btn-sm analytics-filter-btn {% if active_filter == 'today' %}active{% endif %}" data-filter="today">
+                Today
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm analytics-filter-btn {% if active_filter == 'week' %}active{% endif %}" data-filter="week">
+                This Week
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm analytics-filter-btn {% if active_filter == 'month' %}active{% endif %}" data-filter="month">
+                This Month
+            </button>
+            <button type="button" class="btn btn-outline-primary btn-sm analytics-filter-btn {% if active_filter == 'all' %}active{% endif %}" data-filter="all">
+                All Time
+            </button>
+        </div>
+    </div>
+
+    <!-- Top KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-primary-light text-primary">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                </div>
+                <div class="metric-value">{{ summary.total_tokens_all_time }}</div>
+                <div class="metric-label">Total Tokens Logged</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-success-light text-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <div class="metric-value">{{ summary.completed_tokens }}</div>
+                <div class="metric-label">Successfully Served</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-warning-light text-warning">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div class="metric-value">{{ summary.avg_wait_time }} <span class="fs-5 text-muted">min</span></div>
+                <div class="metric-label">Avg. Student Wait Time</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-secondary-light text-secondary">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+                <div class="metric-value">{{ summary.avg_service_time }} <span class="fs-5 text-muted">min</span></div>
+                <div class="metric-label">Avg. Service Duration</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1: Volume Distribution & Status Breakdown -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100 p-4">
+                <h5 class="fw-bold text-dark mb-1">Service Demand Distribution</h5>
+                <p class="text-muted small mb-3">Volume of student requests across different campus counters.</p>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="serviceDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100 p-4">
+                <h5 class="fw-bold text-dark mb-1">Token Status Outcomes</h5>
+                <p class="text-muted small mb-3">Breakdown of completed services, no-shows, and cancellations.</p>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="statusDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2: Peak Hours & Service Wait Performance -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100 p-4">
+                <h5 class="fw-bold text-dark mb-1">Peak Queue Hours</h5>
+                <p class="text-muted small mb-3">Hourly arrival distribution of students visiting college counters.</p>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="peakHoursChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100 p-4">
+                <h5 class="fw-bold text-dark mb-1">Service Efficiency Comparison</h5>
+                <p class="text-muted small mb-3">Average waiting time vs actual counter handling time per department.</p>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="servicePerformanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+    // Initial data injected from backend analytics
+    window.initialChartData = {{ chart_data|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

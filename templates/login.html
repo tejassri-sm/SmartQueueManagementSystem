@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In &bull; Smart Queue Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card shadow-lg p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="brand-icon-badge mx-auto mb-3" style="width: 50px; height: 50px; font-size: 1.4rem;">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Welcome Back</h3>
+                    <p class="text-muted small">Sign in to your student, staff, or admin dashboard</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold small">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="name@college.edu" autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="password" class="form-label fw-semibold small mb-0">Password</label>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted"><i class="bi bi-key"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 mb-3 shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </button>
+                </form>
+
+                <div class="text-center mb-4">
+                    <span class="text-muted small">Don't have an account? </span>
+                    <a href="{{ url_for('auth.register') }}" class="text-primary fw-semibold small text-decoration-none">Register as Student</a>
+                </div>
+
+                <!-- Academic / Evaluation Quick-Fill Credentials -->
+                <div class="pt-3 border-top">
+                    <p class="text-muted small text-center mb-2 fw-semibold">Quick-fill Demo Credentials:</p>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm text-start" onclick="fillCreds('student@college.edu', 'Student@123')">
+                            <i class="bi bi-person-fill text-info me-1"></i> <strong>Student:</strong> student@college.edu (Student@123)
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm text-start" onclick="fillCreds('staff.accounts@college.edu', 'Staff@123')">
+                            <i class="bi bi-person-badge-fill text-warning me-1"></i> <strong>Staff:</strong> staff.accounts@college.edu (Staff@123)
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm text-start" onclick="fillCreds('admin@college.edu', 'Admin@123')">
+                            <i class="bi bi-shield-lock-fill text-danger me-1"></i> <strong>Admin:</strong> admin@college.edu (Admin@123)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function fillCreds(email, password) {
+    document.getElementById("email").value = email;
+    document.getElementById("password").value = password;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Counter Dashboard &bull; Smart Queue Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-4" id="staff-queue-board" data-service-id="{{ selected_service.id if selected_service else '' }}">
+    <!-- Top Action Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="fw-bold text-dark mb-0">{{ selected_service.name if selected_service else 'Counter Dashboard' }}</h2>
+                {% if data and data.queue_state %}
+                    <span class="badge {{ data.queue_state.status|status_badge }} fs-6 px-3 py-1">
+                        {{ data.queue_state.status }}
+                    </span>
+                {% endif %}
+            </div>
+            <p class="text-muted small mb-0 mt-1">
+                Counter: <strong class="text-dark">{{ counter_name }}</strong> &bull;
+                Staff Operator: <strong class="text-dark">{{ current_user.name }}</strong>
+            </p>
+        </div>
+
+        <!-- Service Switcher & Queue Pause Toggle -->
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            {% if services|length > 1 %}
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle btn-sm" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-arrow-repeat me-1"></i> Switch Service
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    {% for s in services %}
+                    <li>
+                        <a class="dropdown-item {% if s.id == selected_service.id %}active fw-bold{% endif %}" href="{{ url_for('staff.dashboard', service_id=s.id) }}">
+                            [{{ s.code }}] {{ s.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if data and data.queue_state %}
+                {% if data.queue_state.status == 'PAUSED' %}
+                <form method="POST" action="{{ url_for('staff.resume_queue') }}">
+                    <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="bi bi-play-fill me-1"></i> Resume Queue
+                    </button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('staff.pause_queue') }}">
+                    <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+                    <button type="submit" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pause-fill me-1"></i> Pause Queue
+                    </button>
+                </form>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-primary-light text-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="metric-value" id="staff-waiting-count">{{ data.waiting_count if data else 0 }}</div>
+                <div class="metric-label">Waiting in Queue</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-success-light text-success">
+                    <i class="bi bi-check2-all"></i>
+                </div>
+                <div class="metric-value">{{ data.completed_count if data else 0 }}</div>
+                <div class="metric-label">Completed Today</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-warning-light text-warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div class="metric-value">{{ data.avg_wait_time if data else 0 }} <span class="fs-5 text-muted">min</span></div>
+                <div class="metric-label">Avg. Waiting Time</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="metric-card shadow-sm">
+                <div class="icon-wrapper bg-secondary-light text-secondary">
+                    <i class="bi bi-stopwatch"></i>
+                </div>
+                <div class="metric-value">{{ data.avg_service_time if data else 0 }} <span class="fs-5 text-muted">min</span></div>
+                <div class="metric-label">Avg. Service Duration</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Serving Console & Queue Controls -->
+    <div class="row g-4 mb-4">
+        <!-- Prominent Counter Display Box -->
+        <div class="col-lg-5">
+            <div class="counter-display-box h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="badge bg-primary bg-opacity-25 text-info px-3 py-1 rounded-pill text-uppercase mb-2" style="font-size: 0.75rem; letter-spacing: 0.08em;">
+                        {{ counter_name }} &bull; Active Token
+                    </span>
+                    <div class="counter-token-huge">
+                        {{ data.current_token.token_number if data and data.current_token else 'NONE' }}
+                    </div>
+                    {% if data and data.current_token %}
+                        <div class="text-light opacity-75 fs-6 mt-1">
+                            Student: <strong class="text-white">{{ data.current_token.user_name }}</strong>
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge fs-6 px-3 py-1 {{ data.current_token.status|status_badge }}">
+                                {{ data.current_token.status }}
+                            </span>
+                        </div>
+                    {% else %}
+                        <p class="text-light opacity-50 small mt-2">No token currently called. Click "Call Next Token" to begin.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Action Controls for Active Token -->
+                <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                    <div class="d-grid gap-2">
+                        {% if data and data.current_token %}
+                            {% if data.current_token.status == 'CALLED' %}
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <form method="POST" action="{{ url_for('staff.start_service') }}">
+                                            <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+                                            <input type="hidden" name="token_id" value="{{ data.current_token.token_id }}">
+                                            <button type="submit" class="btn btn-success w-100 py-2 fw-bold">
+                                                <i class="bi bi-play-circle-fill me-1"></i> Start Service
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div class="col-6">
+                                        <form method="POST" action="{{ url_for('staff.recall') }}">
+                                            <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+                                            <input type="hidden" name="token_id" value="{{ data.current_token.token_id }}">
+                                            <input type="hidden" name="counter" value="{{ counter_name }}">
+                                            <button type="submit" class="btn btn-warning w-100 py-2 fw-bold">
+                                                <i class="bi bi-bell-fill me-1"></i> Recall
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mt-1">
+                                    <div class="col-6">
+                                        <form method="POST" action="{{ url_for('staff.complete_service') }}">
+                                            <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+                                            <input type="hidden" name="token_id" value="{{ data.current_token.token_id }}">
+                                            <button type="submit" class="btn btn-outline-light w-100 py-2">
+                                                <i class="bi bi-check2-circle me-1"></i> Complete
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div class="col-6">
+                                        <form method="POST" action="{{ url_for('staff.skip_token') }}">
+                                            <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+                                            <input type="hidden" name="token_id" value="{{ data.current_token.token_id }}">
+                                            <button type="submit" class="btn btn-outline-danger w-100 py-2">
+                                                <i class="bi bi-skip-forward-fill me-1"></i> Skip (No Show)
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% elif data.current_token.status == 'SERVING' %}
+                                <form method="POST" action="{{ url_for('staff.complete_service') }}">
+                                    <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+                                    <input type="hidden" name="token_id" value="{{ data.current_token.token_id }}">
+                                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm">
+                                        <i class="bi bi-check2-circle me-1"></i> Complete Service & Record Time
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <form method="POST" action="{{ url_for('staff.call_next') }}">
+                                <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+                                <input type="hidden" name="counter" value="{{ counter_name }}">
+                                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold fs-5 shadow"
+                                        {% if not data or not data.waiting_tokens or (data.queue_state and data.queue_state.status == 'PAUSED') %}disabled{% endif %}>
+                                    <i class="bi bi-megaphone-fill me-2"></i> Call Next Token (FIFO)
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Waiting Queue Table -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0 text-dark">
+                        <i class="bi bi-list-ol text-primary me-2"></i>Waiting Tokens Queue (FIFO Order)
+                    </h6>
+                    <span class="badge bg-light text-dark border">{{ data.waiting_tokens|length if data else 0 }} waiting</span>
+                </div>
+
+                <div class="card-body p-0">
+                    {% if data and data.waiting_tokens %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small text-uppercase">
+                                <tr>
+                                    <th class="ps-3">Pos</th>
+                                    <th>Token</th>
+                                    <th>Student</th>
+                                    <th>Created (IST)</th>
+                                    <th>Est. Wait</th>
+                                    <th class="text-end pe-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in data.waiting_tokens %}
+                                <tr>
+                                    <td class="ps-3">
+                                        <span class="badge bg-light text-dark border font-monospace">#{{ loop.index }}</span>
+                                    </td>
+                                    <td>
+                                        <strong class="font-monospace text-primary fs-6">{{ t.token_number }}</strong>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark small">{{ t.user_name }}</div>
+                                    </td>
+                                    <td class="small text-muted">{{ t.created_at|format_time }}</td>
+                                    <td class="small fw-semibold text-warning">{{ t.estimated_wait }} mins</td>
+                                    <td class="text-end pe-3">
+                                        <form method="POST" action="{{ url_for('staff.skip_token') }}" class="d-inline">
+                                            <input type="hidden" name="service_id" value="{{ selected_service.id }}">
+                                            <input type="hidden" name="token_id" value="{{ t.token_id }}">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Skip Student">
+                                                <i class="bi bi-x"></i> Skip
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="p-5 text-center text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                        <h5>No tokens waiting in queue</h5>
+                        <p class="small mb-0">New tokens generated by students will automatically appear here in FIFO order.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/staff.js') }}"></script>
+{% endblock %}

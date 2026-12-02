@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Queue Management System &bull; College Cloud Portal{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container py-4">
+        <span class="badge bg-primary px-3 py-2 rounded-pill mb-3 text-uppercase" style="letter-spacing: 0.08em;">
+            <i class="bi bi-cloud-check-fill me-1"></i> Next-Gen Campus Queue Intelligence
+        </span>
+        <h1 class="display-4 fw-extrabold text-white mb-3" style="letter-spacing: -0.03em;">
+            Eliminate Physical Queues.<br>
+            <span style="background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Predict Waiting Time in Real-Time.
+            </span>
+        </h1>
+        <p class="lead text-light opacity-75 mx-auto mb-4" style="max-width: 720px; font-size: 1.15rem;">
+            A cloud-powered smart queue management and wait-time estimation system designed for college service counters. Generate digital tokens, track your queue position from your phone, and receive automatic alerts when your turn approaches.
+        </p>
+
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4 py-2 shadow-lg">
+                <i class="bi bi-ticket-perforated-fill me-2"></i> Get Digital Token
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4 py-2">
+                <i class="bi bi-box-arrow-in-right me-2"></i> Sign In to Portal
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Problem vs Solution Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <div class="card h-100 p-4 border-danger border-opacity-25 bg-danger-light">
+                <h4 class="fw-bold text-danger mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill"></i> The Physical Queue Problem
+                </h4>
+                <ul class="list-unstyled mb-0 d-flex flex-column gap-2 text-secondary">
+                    <li class="d-flex align-items-center gap-2"><i class="bi bi-x-circle-fill text-danger"></i> Long, exhausting standing lines outside fee and exam counters</li>
+                    <li class="d-flex align-items-center gap-2"><i class="bi bi-x-circle-fill text-danger"></i> Unpredictable waiting times leading to missed classes and wasted hours</li>
+                    <li class="d-flex align-items-center gap-2"><i class="bi bi-x-circle-fill text-danger"></i> No visibility into position or how many people are ahead</li>
+                    <li class="d-flex align-items-center gap-2"><i class="bi bi-x-circle-fill text-danger"></i> Overcrowding in corridors and stress on counter staff</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100 p-4 border-success border-opacity-25 bg-success-light">
+                <h4 class="fw-bold text-success mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-check"></i> The Smart Cloud Solution
+                </h4>
+                <ul class="list-unstyled mb-0 d-flex flex-column gap-2 text-secondary">
+                    <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-success"></i> Instant digital token generation with service codes (A, E, C, O)</li>
+                    <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-success"></i> Real-time wait time predictions powered by historical service data</li>
+                    <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-success"></i> Real-time queue sync: see your exact position without refreshing</li>
+                    <li class="d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill text-success"></i> Automatic milestone notifications (when 3 and 1 people ahead)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Campus Services Showcase -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-dark">Available Campus Services</h2>
+        <p class="text-muted">Select any counter below to view active queues or register to generate your token.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        {% for s in services %}
+        <div class="col-md-6 col-lg-3">
+            <div class="service-card shadow-sm">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="service-code-badge">{{ s.code }}</div>
+                        <span class="badge bg-light text-secondary border">{{ s.counter }}</span>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2">{{ s.name }}</h5>
+                    <p class="text-muted small mb-3">{{ s.description }}</p>
+                </div>
+                <div class="pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center small text-muted mb-3">
+                        <span><i class="bi bi-clock me-1"></i> Avg Service:</span>
+                        <strong class="text-dark">{{ s.avg_service_time }} mins</strong>
+                    </div>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm w-100">
+                        Join Queue
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Core Pillars / Architecture -->
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="card h-100 p-4 text-center">
+                <div class="icon-wrapper bg-primary-light text-primary mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
+                    <i class="bi bi-ticket-detailed-fill"></i>
+                </div>
+                <h5 class="fw-bold">1. Digital Token</h5>
+                <p class="text-muted small mb-0">Select your required service and generate an official sequential digital token with duplicate request prevention.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 text-center">
+                <div class="icon-wrapper bg-secondary-light text-secondary mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <h5 class="fw-bold">2. Predictive Engine</h5>
+                <p class="text-muted small mb-0">Calculates approximate wait time and estimated turn timestamp based on queue depth and historical counter performance.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 text-center">
+                <div class="icon-wrapper bg-success-light text-success mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
+                    <i class="bi bi-broadcast"></i>
+                </div>
+                <h5 class="fw-bold">3. Live Queue Tracking</h5>
+                <p class="text-muted small mb-0">Powered by real-time Firestore synchronization. As staff serves tokens, your position and wait times update instantly.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

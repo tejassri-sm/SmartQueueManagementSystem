@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables & credentials
+.env
+serviceAccountKey.json
+*.pem
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# Data & local cache
+data/
+*.sqlite3
+*.log
+
+# Antigravity / IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

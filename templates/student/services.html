@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Campus Services Directory &bull; Smart Queue Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-7">
+            <h2 class="fw-bold text-dark mb-1">Campus Services Directory</h2>
+            <p class="text-muted small mb-0">Select any department to join the digital queue and receive your token.</p>
+        </div>
+        <div class="col-md-5 mt-3 mt-md-0">
+            <div class="input-group shadow-sm">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" id="service-search-input" class="form-control border-start-0" placeholder="Search services (Accounts, Exam, etc.)...">
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4" id="services-catalog-container">
+        {% for item in services %}
+        <div class="col-md-6 service-catalog-item"
+             data-service-name="{{ item.service.name }}"
+             data-service-code="{{ item.service.code }}"
+             data-service-desc="{{ item.service.description }}">
+            <div class="card shadow-sm h-100 p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="service-code-badge">{{ item.service.code }}</div>
+                        <div>
+                            <h4 class="fw-bold text-dark mb-0">{{ item.service.name }}</h4>
+                            <span class="text-muted small"><i class="bi bi-pin-map-fill text-primary me-1"></i>{{ item.service.counter }}</span>
+                        </div>
+                    </div>
+                    <span class="badge {{ item.queue_state.status|status_badge }} fs-6">
+                        {{ item.queue_state.status }}
+                    </span>
+                </div>
+
+                <p class="text-secondary mb-4">{{ item.service.description }}</p>
+
+                <div class="row g-2 mb-4 bg-light p-3 rounded-3 text-center">
+                    <div class="col-4">
+                        <div class="text-muted small text-uppercase" style="font-size: 0.75rem;">Waiting in line</div>
+                        <div class="fw-bold fs-5 text-dark">{{ item.waiting_count }}</div>
+                    </div>
+                    <div class="col-4 border-start border-end">
+                        <div class="text-muted small text-uppercase" style="font-size: 0.75rem;">Est. Wait</div>
+                        <div class="fw-bold fs-5 text-warning">{{ item.estimated_wait }}m</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-muted small text-uppercase" style="font-size: 0.75rem;">Approx Turn (IST)</div>
+                        <div class="fw-bold fs-5 text-success">{{ item.approximate_turn }}</div>
+                    </div>
+                </div>
+
+                <div class="mt-auto">
+                    <form method="POST" action="{{ url_for('student.generate_token') }}">
+                        <input type="hidden" name="service_id" value="{{ item.service.id }}">
+                        <button type="submit" class="btn btn-primary w-100 py-2 shadow-sm" {% if item.queue_state.status == 'PAUSED' %}disabled{% endif %}>
+                            {% if item.queue_state.status == 'PAUSED' %}
+                                <i class="bi bi-pause-circle me-1"></i> Counter Temporarily Paused
+                            {% else %}
+                                <i class="bi bi-ticket-perforated-fill me-1"></i> Generate Digital Token
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/student.js') }}"></script>
+{% endblock %}

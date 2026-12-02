@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Service Management &bull; Administrator{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Campus Services & Queues Configuration</h2>
+            <p class="text-muted small mb-0">Configure department counters, token prefixes, capacities, and target durations.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addServiceModal">
+            <i class="bi bi-plus-circle me-1"></i> Add New Department Service
+        </button>
+    </div>
+
+    <!-- Services Grid / Table -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if services %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase">
+                        <tr>
+                            <th class="ps-4">Code</th>
+                            <th>Department Service</th>
+                            <th>Description</th>
+                            <th>Counter</th>
+                            <th>Active Counters</th>
+                            <th>Avg Service Time</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in services %}
+                        <tr>
+                            <td class="ps-4">
+                                <span class="service-code-badge">{{ s.code }}</span>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark fs-6">{{ s.name }}</div>
+                                <span class="text-muted font-monospace small" style="font-size: 0.75rem;">ID: {{ s.id }}</span>
+                            </td>
+                            <td><span class="small text-secondary">{{ s.description }}</span></td>
+                            <td><span class="badge bg-light text-secondary border">{{ s.counter }}</span></td>
+                            <td><span class="badge bg-light text-dark border">{{ s.active_counters }} counters</span></td>
+                            <td>
+                                <strong class="text-warning">{{ s.avg_service_time }}</strong> <span class="small text-muted">mins</span>
+                            </td>
+                            <td>
+                                {% if s.is_active %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                <button type="button" class="btn btn-outline-secondary btn-sm me-1" data-bs-toggle="modal" data-bs-target="#editServiceModal-{{ s.id }}">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </button>
+                                <form method="POST" action="{{ url_for('admin.toggle_service', service_id=s.id) }}" class="d-inline">
+                                    {% if s.is_active %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Deactivate Service">
+                                            <i class="bi bi-power"></i> Disable
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-outline-success btn-sm" title="Activate Service">
+                                            <i class="bi bi-power"></i> Enable
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+
+                        <!-- Edit Service Modal -->
+                        <div class="modal fade" id="editServiceModal-{{ s.id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title fw-bold">Edit Service: {{ s.name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form method="POST" action="{{ url_for('admin.edit_service', service_id=s.id) }}">
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold">Service Name</label>
+                                                <input type="text" name="name" class="form-control" value="{{ s.name }}" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold">Description</label>
+                                                <textarea name="description" class="form-control" rows="2">{{ s.description }}</textarea>
+                                            </div>
+
+                                            <div class="row g-2 mb-3">
+                                                <div class="col-6">
+                                                    <label class="form-label small fw-semibold">Designated Counter</label>
+                                                    <input type="text" name="counter" class="form-control" value="{{ s.counter }}" required>
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="form-label small fw-semibold">Active Counters</label>
+                                                    <input type="number" name="active_counters" class="form-control" value="{{ s.active_counters }}" min="1" max="10" required>
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-semibold">Baseline Service Time (minutes)</label>
+                                                <input type="number" step="0.5" name="avg_service_time" class="form-control" value="{{ s.avg_service_time }}" min="1" required>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-5 text-center text-muted">No services configured.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Add New Service -->
+<div class="modal fade" id="addServiceModal" tabindex="-1" aria-labelledby="addServiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="addServiceModalLabel">
+                    <i class="bi bi-gear-wide-connected text-primary me-2"></i>Create New Department Service
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin.services') }}">
+                <div class="modal-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Service Code</label>
+                            <input type="text" name="code" class="form-control font-monospace text-uppercase" placeholder="e.g. L" maxlength="3" required>
+                            <span class="text-muted" style="font-size: 0.7rem;">Prefix (e.g. L001)</span>
+                        </div>
+                        <div class="col-8">
+                            <label class="form-label small fw-semibold">Service Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Library / Book Clearance" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Description</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Brief explanation of student requests handled at this counter..."></textarea>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Counter Designation</label>
+                            <input type="text" name="counter" class="form-control" value="Counter 5" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Active Counters</label>
+                            <input type="number" name="active_counters" class="form-control" value="1" min="1" max="10" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Expected Service Time (minutes)</label>
+                        <input type="number" step="0.5" name="avg_service_time" class="form-control" value="5.0" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Service</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

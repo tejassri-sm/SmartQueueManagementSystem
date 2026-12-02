@@ -1,0 +1,54 @@
+{
+  "srv_accounts": {
+    "service_id": "srv_accounts",
+    "service_code": "A",
+    "service_name": "Accounts / Fee Payment",
+    "status": "OPEN",
+    "current_token_id": null,
+    "current_token_number": null,
+    "current_counter": "Counter 1",
+    "waiting_count": 0,
+    "completed_count": 0,
+    "active_counters": 1,
+    "updated_at": "2026-11-17T18:33:17.645738+05:30"
+  },
+  "srv_exam": {
+    "service_id": "srv_exam",
+    "service_code": "E",
+    "service_name": "Examination Section",
+    "status": "OPEN",
+    "current_token_id": null,
+    "current_token_number": null,
+    "current_counter": "Counter 2",
+    "waiting_count": 0,
+    "completed_count": 0,
+    "active_counters": 1,
+    "updated_at": "2026-11-17T18:33:17.645758+05:30"
+  },
+  "srv_cert": {
+    "service_id": "srv_cert",
+    "service_code": "C",
+    "service_name": "Certificate Section",
+    "status": "OPEN",
+    "current_token_id": null,
+    "current_token_number": null,
+    "current_counter": "Counter 3",
+    "waiting_count": 0,
+    "completed_count": 0,
+    "active_counters": 1,
+    "updated_at": "2026-11-17T18:33:17.645766+05:30"
+  },
+  "srv_office": {
+    "service_id": "srv_office",
+    "service_code": "O",
+    "service_name": "College Office",
+    "status": "OPEN",
+    "current_token_id": null,
+    "current_token_number": null,
+    "current_counter": "Counter 4",
+    "waiting_count": 0,
+    "completed_count": 0,
+    "active_counters": 1,
+    "updated_at": "2026-11-17T18:33:17.645772+05:30"
+  }
+}

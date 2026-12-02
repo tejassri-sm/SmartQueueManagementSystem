@@ -1,0 +1,49 @@
+{
+  "usr_admin": {
+    "id": "usr_admin",
+    "name": "System Administrator",
+    "email": "admin@college.edu",
+    "password_hash": "scrypt:32768:8:1$GyMTnsQtUVYfk0p6$fa3258dfd424831301337090816b6caf8577dd740aac76a92c690bcc6fb505295e34ae527d7d5c2fd93264b81861c483dda2b3db45430070874afe63f4115963",
+    "role": "admin",
+    "is_active": true,
+    "created_at": "2026-10-26T09:21:56.953046+00:00"
+  },
+  "usr_staff_accounts": {
+    "id": "usr_staff_accounts",
+    "name": "Accounts Officer Sarah",
+    "email": "staff.accounts@college.edu",
+    "password_hash": "scrypt:32768:8:1$ENpdTec1vqnOqhRo$722b932151c8396418b7602e61eab51fafe6c7ea028605a2c1c8d4f968dc6b02f3432972dd719edcc6bb596dbf95828972f8459a9922135449cfc0919a2e0d19",
+    "role": "staff",
+    "staff_id": "STF-101",
+    "assigned_services": [
+      "srv_accounts"
+    ],
+    "counter": "Counter 1",
+    "is_active": true,
+    "created_at": "2026-10-26T09:21:57.161265+00:00"
+  },
+  "usr_staff_exam": {
+    "id": "usr_staff_exam",
+    "name": "Exam Controller Mark",
+    "email": "staff.exam@college.edu",
+    "password_hash": "scrypt:32768:8:1$TMT57WTeCVQWbihF$b7b081089e8129e18dc344fa8aa0769483b0ba526514e6198c300541f64ab06911290d3c795d8246bd156f8b099bf0a468103ea7ef658fab53cf621472069b9a",
+    "role": "staff",
+    "staff_id": "STF-102",
+    "assigned_services": [
+      "srv_exam"
+    ],
+    "counter": "Counter 2",
+    "is_active": true,
+    "created_at": "2026-10-26T09:21:57.366557+00:00"
+  },
+  "usr_student_demo": {
+    "id": "usr_student_demo",
+    "name": "Alex Student",
+    "email": "student@college.edu",
+    "password_hash": "scrypt:32768:8:1$ygrk1F6nLvGRy85I$3312f667c9fbb08da675de8ac31de91b1da6300755c217caba8467ce9b85c944b61b012a935324bd71aa59f653b218854648a420bc037169571e67ee9907b393",
+    "role": "student",
+    "student_id": "STU-2026-001",
+    "is_active": true,
+    "created_at": "2026-10-26T09:21:57.577203+00:00"
+  }
+}
