@@ -1,84 +1,32 @@
-# 🎓 Smart Queue Management System
+# Smart Queue Management System
 
-\<p align="center">   \<strong>A Smarter Way to Manage College Queues\</strong> \</p>
-
-\<p align="center">   A web-based application designed to simplify college service queues through digital tokens, real-time queue tracking and efficient queue management. \</p>
-
-\<p align="center">   ![Python]\([https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3776AB?style=for-the-badge\&logo=python\&logoColor=white))   ![Flask]\([https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white](https://img.shields.io/badge/Flask-000000?style=for-the-badge\&logo=flask\&logoColor=white))   ![Firebase]\([https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge\&logo=firebase\&logoColor=black))   ![HTML5]\([https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge\&logo=html5\&logoColor=white))   ![CSS3]\([https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge\&logo=css3\&logoColor=white))   ![JavaScript]\([https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge\&logo=javascript\&logoColor=black)) \</p>
-
----
-
-## 📌 Overview
-
-The **Smart Queue Management System** is a web-based solution developed to reduce long waiting times and manage queues efficiently in college environments.
-
-Students often spend valuable time waiting in queues for services such as:
-
-- Fee Payment
-- Certificate Collection
-- Examination-Related Services
-- Administrative Office Services
-
-This system replaces traditional physical queues with a digital token-based approach, allowing students to book tokens, monitor their queue positions and receive queue updates.
+A web-based application designed to simplify college service management through digital tokens and queue tracking, reducing waiting time and improving service efficiency.
 
 ## 🎯 Objectives
 
-- Reduce unnecessary waiting time in college service areas.
-- Provide a digital token generation system.
-- Enable real-time queue position tracking.
-- Improve communication between students and staff.
-- Help administrators manage multiple service counters efficiently.
+- Minimize long queues in college service areas.
+- Provide digital token generation.
+- Enable students to track their queue status.
+- Simplify queue management for staff and administrators.
 
 ## ✨ Key Features
 
-### 👨‍🎓 Student Module
+- **Student Module:** Register, log in, request tokens and track queue status.
+- **Staff Module:** Manage queues and update token status.
+- **Admin Module:** Manage users, services and monitor queue activities.
+- **Queue Management:** Digital tokens and queue status tracking.
 
-- Student registration and login.
-- View available college services.
-- Generate digital queue tokens.
-- Track current queue position.
-- View token status and updates.
+## 🛠️ Technologies Used
 
-### 👨‍💼 Staff Module
+- **Backend:** Python, Flask
+- **Frontend:** HTML, CSS, JavaScript
+- **Database:** Firebase Firestore
+- **Tools:** Antigravity IDE, Git, GitHub
 
-- Manage assigned service queues.
-- View waiting students.
-- Call the next token.
-- Update token status.
-- Handle student requests.
-
-### 🛡️ Admin Module
-
-- Manage students and staff.
-- Manage college service categories.
-- Monitor queue activities.
-- View overall queue information.
-
-### ⚡ Additional Features
-
-- Digital token management.
-- Real-time queue updates.
-- Estimated waiting time.
-- Role-based access.
-- Firebase Firestore integration.
-
-## 🛠️ Tech Stack
-
-| Category                | Technologies                          |
-| ----------------------- | ------------------------------------- |
-| Programming Language    | Python                                |
-| Backend                 | Flask                                 |
-| Frontend                | HTML, CSS, JavaScript                 |
-| Database                | Firebase Firestore                    |
-| Authentication          | Firebase / Application Authentication |
-| Development Environment | Antigravity IDE, VS Code              |
-| Version Control         | Git & GitHub                          |
-
-## 🏗️ Project Structure
+## 📁 Project Structure
 
 ```text
 SmartQueueManagementSystem/
-│
 ├── data_test/
 ├── firebase/
 ├── routes/
@@ -86,98 +34,56 @@ SmartQueueManagementSystem/
 ├── static/
 ├── templates/
 ├── tests/
-│
 ├── app.py
 ├── config.py
 ├── firestore.rules
 ├── requirements.txt
-├── .env.example
-├── .gitignore
 └── README.md
 ```
 
 ## ⚙️ Installation & Setup
 
-### 1. Clone the Repository
+1. Clone the repository:
 
 ```bash
 git clone https://github.com/tejassri-sm/SmartQueueManagementSystem.git
 ```
 
-### 2. Navigate to the Project Folder
+2. Navigate to the project directory:
 
 ```bash
 cd SmartQueueManagementSystem
 ```
 
-### 3. Create a Virtual Environment
+3. Create and activate a virtual environment:
 
 ```bash
 python -m venv venv
-```
-
-### 4. Activate the Virtual Environment
-
-**Windows:**
-
-```bash
 venv\Scripts\activate
 ```
 
-### 5. Install Dependencies
+4. Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Configure Environment Variables
+5. Configure the required Firebase credentials and environment variables using `.env.example`.
 
-Create your `.env` file using `.env.example` and configure the required Firebase credentials and application settings.
-
-Never upload your actual `.env` file or Firebase private credentials to GitHub.
-
-### 7. Run the Application
+6. Run the application:
 
 ```bash
 python app.py
 ```
 
-Open your browser and visit:
+7. Open `http://127.0.0.1:5000/` in your browser.
 
-```text
-http://127.0.0.1:5000/
-```
+## 🚀 Future Enhancements
 
-*Note: Firebase configuration and any required database setup must be completed before running the application.*
-
-## 📸 Screenshots
-
-Add screenshots of your application here.
-
-| Home Page                | Student Dashboard                |
-| ------------------------ | -------------------------------- |
-| Add Home Page Screenshot | Add Student Dashboard Screenshot |
-
-| Staff Dashboard                | Queue Tracking                |
-| ------------------------------ | ----------------------------- |
-| Add Staff Dashboard Screenshot | Add Queue Tracking Screenshot |
-
-## 🔮 Future Enhancements
-
-- QR-code-based queue registration.
-- Advanced queue analytics dashboard.
+- QR-code-based token generation.
+- Queue analytics and reporting.
 - Automated notifications.
 - Improved waiting-time prediction.
-- Mobile-friendly interface.
-- Multiple service counter management.
-
-## 🎓 Project Information
-
-**Project Name:** Smart Queue Management System
-
-**Domain:** Web Application Development
-
-**Purpose:** To improve college service management by reducing physical queues and providing a convenient digital queue experience.
 
 ## 👩‍💻 Developer
 
@@ -185,8 +91,8 @@ Add screenshots of your application here.
 
 B.Tech – Information Technology
 
-GitHub: [@tejassri-sm](https://github.com/tejassri-sm)
+[GitHub Profile](https://github.com/tejassri-sm)
 
 ---
 
-\<p align="center">   \<strong>BUILD • SOLVE • EVOLVE\</strong>   \<br/>   Making everyday college services smarter through technology. \</p>
+*Building smarter solutions for better campus experiences.*
